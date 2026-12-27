@@ -3,10 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AttnFS: Reducing Recomputation in Streaming Code Reading</title>
-  <meta name="description" content="AttnFS chooses where to shorten a growing code prompt so that a decoder can reuse more of its cached prefix. Explore the mechanism and three issue samples.">
-  <meta property="og:title" content="AttnFS: Reducing Recomputation in Streaming Code Reading">
-  <meta property="og:description" content="See how the location of an edit changes the cost of reading the next source page.">
+  <title>PrefixGC: Where to Reclaim Context in Streaming Code Readers</title>
+  <meta name="description" content="On 72 SWE-bench Lite issues, PrefixGC rebuilt 93.04% fewer old tokens than online BM25. Explore the edit boundary, three overlapping samples and two models.">
+  <meta property="og:title" content="PrefixGC: Where to Reclaim Context in Streaming Code Readers">
+  <meta property="og:description" content="On 72 SWE-bench Lite issues, PrefixGC rebuilt 93.04% fewer old tokens than online BM25. Explore the edit boundary, three overlapping samples and two models.">
+  <link rel="canonical" href="https://lvdousha26.github.io/PrefixGC/">
+  <meta property="og:url" content="https://lvdousha26.github.io/PrefixGC/">
   <meta property="og:type" content="website">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="DMSans.ttf" as="font" type="font/ttf" crossorigin>
@@ -14,22 +16,22 @@
   <script src="index.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#method">Skip to method</a>
+<a class="skip" href="#method">Skip to abstract</a>
 <nav aria-label="Main navigation">
-  <a class="wordmark" href="#top"><img src="mark.svg" alt="" width="32" height="32">AttnFS</a>
-  <a href="#method">Method</a><a href="#results">Results</a><a href="#example">Example</a>
+  <a class="wordmark" href="#top"><img src="mark.svg" alt="" width="32" height="32">PrefixGC</a>
+  <a href="#method">Abstract</a><a href="#results">Results</a><a href="#example">Example</a>
 </nav>
 <main id="top">
   <section class="hero" aria-labelledby="heading">
     <div class="hero-body container has-text-centered">
-      <h1 class="title publication-title" id="heading"><span>AttnFS:</span> Reducing Recomputation<br> in Streaming Code Reading</h1>
-      <p class="publication-authors">AttnFS cuts the cost of reading code by preserving work the decoder has already done.</p>
+      <h1 class="title publication-title" id="heading"><span>PrefixGC:</span> Where to Reclaim Context<br> in Streaming Code Readers</h1>
+      <p class="publication-authors">Editing a later page can free the same space while preserving more of the work a code reader has already done.</p>
       <div class="publication-links">
-        <a class="button is-rounded is-dark" href="https://github.com/lvdousha26/AttnFS">
+        <a class="button is-rounded is-dark" href="https://github.com/lvdousha26/PrefixGC">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 6-6 6 6 6m9-12 6 6-6 6M14 3l-4 18"/></svg>Code</a>
         <a class="button is-rounded is-dark" href="#results">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Results</a>
-        <a class="button is-rounded is-dark" href="https://github.com/lvdousha26/AttnFS/blob/main/examples/read6.py">
+        <a class="button is-rounded is-dark" href="https://github.com/lvdousha26/PrefixGC/blob/main/examples/read6.py">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m7 0h4"/></svg>CPU example</a>
       </div>
     </div>
@@ -77,51 +79,83 @@
 
   <section id="method" class="section prose">
     <h2 class="title">Abstract</h2>
-    <p><strong>Shortening a prompt can make the next read more expensive.</strong> With exact-prefix caching, the decoder can reuse states only for tokens before the first change. In the example above, shortening page E instead of page B frees exactly the same space and saves 3,072 tokens of recomputation.</p>
-    <p>AttnFS chooses which pages to shorten together so the decoder can reuse the longest feasible prefix of unchanged pages. We prove that, under a local token cost model, every optimal set of necessary edits starts at the latest page that still allows the assistant to free enough space.</p>
-    <p>Across 40 issue streams from ten repositories, AttnFS rebuilt <strong>92.06% fewer old tokens</strong> and processed <strong>31.39% fewer tokens overall</strong> than online BM25. Avoiding recomputation accounted for 82.04% of the savings. The benefit was especially clear on slow reads. The 95th percentile of time to first token fell from <strong>1,696 to 377 ms</strong>.</p>
-    <p>On two further samples, AttnFS processed 33.60% and 30.43% fewer tokens than online BM25. It located one fewer file correctly on the first sample and matched BM25 on the second. The computational savings held across all three samples.</p>
+    <p>A code assistant can retain a file in its prompt and still have to process it again. Under exact prefix caching, a single earlier change invalidates all later states. On 72 SWE-bench Lite issues, 95.20% of the old tokens that online BM25 rebuilt belonged to pages also present in the preceding prompt.</p>
+    <p>We ask where a reader that must process every arrival should edit to free a given amount of space. PrefixGC finds the latest feasible first edit. For fixed replacements, we establish when every optimal batch without redundant edits starts there. A scan tests whether the suffix starting there contains only one irreducible batch.</p>
+    <p>Across three overlapping 40-issue samples covering those 72 issues, PrefixGC reduced recomputation by 92.06%, 93.12% and 92.06% relative to online BM25. Total work fell by 30.43–33.60%. On 40 further issues with reachable targets, Qwen 7B and Granite 2B processed 33.71% and 35.92% fewer tokens. Two simple scans matched all 94 Qwen selections. Granite identified the correct file on 20 issues versus 25 for BM25 and 33 given only issues and filenames. Prefix preservation saved work on mandatory reads without establishing better localization. Core code is available at <a href="https://github.com/lvdousha26/PrefixGC">lvdousha26/PrefixGC</a>.</p>
   </section>
 
   <section id="results" class="section results">
     <div class="container">
-      <h2 class="title">Streaming code reading</h2>
-      <p class="intro">We replayed source pages from the <a href="https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite_bm25_27K/tree/19519c4a85faf070faaa7055026de59c6c3454d1">SWE-bench Lite BM25 27K retrieval set</a>. Each method read the same stream, then chose one candidate file with a fresh cache.</p>
+      <h2 class="title">How much work does PrefixGC save?</h2>
+      <p class="intro">Qwen 7B read every page in each <a href="https://huggingface.co/datasets/princeton-nlp/SWE-bench_Lite_bm25_27K/tree/19519c4a85faf070faaa7055026de59c6c3454d1">SWE-bench Lite stream</a>, then chose a file with a fresh cache. The three samples overlap. Select <strong>All 72</strong> to count each issue once.</p>
       <fieldset>
         <legend>Choose an issue sample</legend>
-        <label><input type="radio" name="sample" value="0" checked><span>Original</span></label>
-        <label><input type="radio" name="sample" value="1"><span>Seed 1</span></label>
-        <label><input type="radio" name="sample" value="2"><span>Seed 2</span></label>
+        <label><input type="radio" name="sample" value="0" checked><span>All 72</span></label>
+        <label><input type="radio" name="sample" value="1"><span>Original</span></label>
+        <label><input type="radio" name="sample" value="2"><span>Seed 1</span></label>
+        <label><input type="radio" name="sample" value="3"><span>Seed 2</span></label>
       </fieldset>
       <div class="chart" aria-live="polite" aria-atomic="true">
-        <div class="chart-key"><strong>Total tokens processed</strong><span>Reduction vs. online BM25</span></div>
-        <div class="bar our"><b>AttnFS</b><div><i style="width:68.61%"></i></div><strong>1,370,815</strong></div>
-        <div class="bar"><b>Online BM25</b><div><i></i></div><strong>1,997,983</strong></div>
-        <div class="delta">31.39% fewer tokens</div>
+        <div class="chart-key"><strong>Total tokens processed</strong><span>Relative to online BM25</span></div>
+        <div class="bar our"><b>PrefixGC</b><div><i style="width:67.01%"></i></div><strong>2,468,156</strong></div>
+        <div class="bar"><b>Online BM25</b><div><i></i></div><strong>3,683,137</strong></div>
+        <div class="delta">32.99% fewer total tokens · 93.04% less recomputation</div>
         <table>
-          <caption>Measurements for each 40-issue sample</caption>
-          <thead><tr><th scope="col">Metric</th><th scope="col">AttnFS</th><th scope="col">Online BM25</th></tr></thead>
+          <caption>Streaming results for 72 issues</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">PrefixGC</th><th scope="col">Online BM25</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Old tokens rebuilt</th><td>44,393</td><td>558,917</td></tr>
-            <tr><th scope="row">Mean read TTFT</th><td>279 ms</td><td>492 ms</td></tr>
-            <tr><th scope="row">Correct file choices</th><td>18 / 40</td><td>17 / 40</td></tr>
-            <tr><th scope="row">Old lines on intact pages</th><td>21 / 43</td><td>43 / 43</td></tr>
+            <tr><th scope="row">Old tokens rebuilt</th><td>76,258</td><td>1,095,241</td></tr>
+        <tr><th scope="row">Read time</th><td>261.51 s</td><td>393.70 s</td></tr>
+        <tr><th scope="row">Mean read TTFT</th><td>286 ms</td><td>516 ms</td></tr>
+        <tr><th scope="row">Correct file choices</th><td>27 / 72</td><td>27 / 72</td></tr>
+        <tr><th scope="row">Old lines on intact pages</th><td>45 / 71</td><td>71 / 71</td></tr>
           </tbody>
         </table>
+        <p class="control">A target file was available for 32 of 72 issues. With only issues and filenames, Qwen answered 28 of 72 correctly.</p>
       </div>
       <div class="notes">
-        <p><strong>Setup.</strong> Qwen2.5-Coder-7B-Instruct, FP16, one RTX 5090, 16,384-token limit. Total work counts prompt and generated tokens minus prefix hits across all reads and the final answer. TTFT is time to first token per read. Line coverage counts reachable changed lines on intact pages, excluding excerpts.</p>
-        <p><strong>What changes across samples?</strong> The seeds change issue selection within ten repositories. Greedy decoding stays fixed. The three samples cover 72 distinct issues. Relative to online BM25, AttnFS got one more file right on the original sample, one fewer on seed 1 and the same number on seed 2. Seed 1 therefore missed the requirement to maintain accuracy while reducing computation. We measured file localization only.</p>
-        <a href="results.csv" download>Download aggregate results for all five streaming methods (CSV) ↓</a>
+        <p>On the 72 distinct issues, both policies chose the correct file 27 times. Across 676 reads, PrefixGC saved 132.19 seconds of reading time. On seed 1 it answered one fewer issue correctly than BM25, missing the accuracy requirement.</p>
+        <p>We ran Qwen2.5-Coder-7B-Instruct in FP16 on one RTX 5090. Seeds change the issues sampled within ten repositories. Decoding stays greedy. The pooled analysis is exploratory. PrefixGC targets 12,000 logical tokens after crossing 14,000. Online BM25 can reload pages and fill the 16,128-token read budget. Total work counts uncached input and generated tokens, including the final call. Read time excludes that call. TTFT measures time to the first token. Line counts cover reachable changed lines on intact old pages, excluding excerpts.</p>
+        <a href="results.csv" download>Download results for five streaming policies (CSV)</a>
       </div>
     </div>
   </section>
 
+  <section id="models" class="section prose studies">
+    <h2 class="title">Does the saving carry across models?</h2>
+    <p>Both models processed fewer tokens on 40 new issues with a target among the candidates. Their file choices differed. The last three columns count correct answers out of 40. The names control uses only the issue and filenames.</p>
+    <table>
+      <caption>New issues on an RTX 5090. Token savings relative to online BM25 and correct file choices.</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Tokens saved</th><th scope="col">PrefixGC</th><th scope="col">BM25</th><th scope="col">Names</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Qwen 7B</th><td>33.71%</td><td>33</td><td>32</td><td>36</td></tr>
+        <tr><th scope="row">Granite 2B</th><td>35.92%</td><td>20</td><td>25</td><td>33</td></tr>
+      </tbody>
+    </table>
+    <p>Granite 3.3 2B Instruct chose five fewer files correctly with PrefixGC than with BM25. On Qwen, a pruned scan and a newest-first scan each matched all 94 PrefixGC selections. The savings apply to the full policy. We could not isolate a gain from the exact solver.</p>
+
+    <h3>When one extra edit helps</h3>
+    <p>On 24 controlled questions, a tail edit at the sixth read reduced old tokens rebuilt from 82,885 to 16,448, cutting total work by 11.15%. In reverse order the edit never fired. Both variants processed 762,577 tokens. When reading was optional, direct lookup matched the pressure-order score of 6/24 while processing 68,227 tokens instead of 796,965.</p>
+
+    <h3>A separate test of trimming on an RTX 4090</h3>
+    <p>Qwen 7B chose a function name from four options for 32 questions across 16 Python projects. We replayed the same questions in both orders. Here the reader trims the tail without batch selection. Both trimming variants rebuilt zero old tokens during reading.</p>
+    <table>
+      <caption>Question-based admission with trimming versus online BM25. Time includes the final answer.</caption>
+      <thead><tr><th scope="col">Order</th><th scope="col">Tokens saved</th><th scope="col">Time saved</th><th scope="col">Admission correct / 32</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Forward</th><td>55.93%</td><td>64.00%</td><td>22</td></tr>
+        <tr><th scope="row">Reverse</th><td>56.41%</td><td>63.80%</td><td>20</td></tr>
+      </tbody>
+    </table>
+    <p>Reductions compare question-based admission plus trimming with online BM25, including the final answer. BM25 had a larger read budget and could reload pages. Trimming alone answered 16 and 17 correctly. BM25 answered 18 and 12 correctly. With admission, almost all additional token savings over trimming alone came from shorter final prompts. Descriptions and names alone yielded 26 correct answers. For reverse order, the 95% interval for the accuracy difference from trimming alone spans −3.125 to +21.875 percentage points.</p>
+    <p><a href="studies.csv" download>Download controls, model comparisons, tail edits and trimming results (CSV)</a></p>
+  </section>
+
   <section id="example" class="section prose">
     <h2 class="title">Replay a decision on CPU</h2>
-    <p>The <a href="https://github.com/lvdousha26/AttnFS/blob/main/examples/read6.json">sixth-read example</a> needs to free 2,793 tokens. The last eligible page can release only 2,618. Try the example to see how AttnFS chooses an earlier page and divides the excerpt budget.</p>
-    <pre><code>git clone https://github.com/lvdousha26/AttnFS.git
-cd AttnFS
+    <p>The <a href="https://github.com/lvdousha26/PrefixGC/blob/main/examples/read6.json">sixth-read example</a> needs to free 2,793 tokens. The last eligible page can release only 2,618. Try the example to see how PrefixGC chooses an earlier page and divides the excerpt budget.</p>
+    <pre><code>git clone https://github.com/lvdousha26/PrefixGC.git
+cd PrefixGC
 python -m pip install -r requirements.txt
 python -m examples.read6</code></pre>
     <p>Use Python 3.10+ in a fresh virtual environment. This offline replay covers the selection and allocation steps. It requires no model weights and does not measure latency.</p>
@@ -129,7 +163,7 @@ python -m examples.read6</code></pre>
 </main>
 <footer class="footer">
   <p>Adapted from the <a href="https://nerfies.github.io/">Nerfies project page</a> by Keunhong Park and collaborators. We replaced the media, text and styles and added interactive examples.</p>
-  <p><a href="https://github.com/lvdousha26/AttnFS/tree/gh-pages">Website source</a> under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://github.com/lvdousha26/AttnFS">AttnFS code</a> under MIT · <a href="OFL.txt">DM Sans license</a></p>
+  <p><a href="https://github.com/lvdousha26/PrefixGC/tree/gh-pages">Website source</a> under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://github.com/lvdousha26/PrefixGC">PrefixGC code</a> under MIT · <a href="OFL.txt">DM Sans license</a></p>
 </footer>
 </body>
 </html>

@@ -1,0 +1,26 @@
+study,sample,model,device,method,questions,correct,total_tokens,rebuilt_tokens,read_wall_seconds,total_wall_seconds,retained_functions,intact_old_lines,reachable_old_lines
+P6,Original,Qwen2.5-Coder-7B-Instruct,RTX 5090,Issue and filenames,40,17,21026,0,,,,,
+P6,Seed 1,Qwen2.5-Coder-7B-Instruct,RTX 5090,Issue and filenames,40,16,21512,0,,,,,
+P6,Seed 2,Qwen2.5-Coder-7B-Instruct,RTX 5090,Issue and filenames,40,16,21328,0,,,,,
+P6,All 72,Qwen2.5-Coder-7B-Instruct,RTX 5090,Issue and filenames,72,28,35574,0,,,,,
+P8,New 40,Qwen2.5-Coder-7B-Instruct,RTX 5090,PrefixGC,40,33,1371984,42494,138.2704,,,45,112
+P8,New 40,Qwen2.5-Coder-7B-Instruct,RTX 5090,Online BM25,40,32,2069817,625574,218.8235,,,109,112
+P8,New 40,Qwen2.5-Coder-7B-Instruct,RTX 5090,Issue and filenames,40,36,16012,0,,,,,
+P8,New 40,Qwen2.5-Coder-7B-Instruct,RTX 5090,Pruned scan,40,33,1371984,42494,138.1634,,,45,112
+P8,New 40,Qwen2.5-Coder-7B-Instruct,RTX 5090,Newest first,40,33,1371984,42494,138.233,,,45,112
+P8,New 40,Granite 3.3 2B Instruct,RTX 5090,PrefixGC,40,20,1469334,54147,102.4681,,,37,112
+P8,New 40,Granite 3.3 2B Instruct,RTX 5090,Online BM25,40,25,2293068,750878,155.3778,,,111,112
+P8,New 40,Granite 3.3 2B Instruct,RTX 5090,Issue and filenames,40,33,18403,0,,,,,
+P7,Pressure,Qwen2.5-Coder-7B-Instruct,RTX 5090,Extra edit off,24,5,896947,82885,84.1125,,,,
+P7,Pressure,Qwen2.5-Coder-7B-Instruct,RTX 5090,Extra edit on,24,6,796965,16448,76.7102,,,,
+P7,Reverse,Qwen2.5-Coder-7B-Instruct,RTX 5090,Extra edit off,24,5,762577,23038,76.383,,,,
+P7,Reverse,Qwen2.5-Coder-7B-Instruct,RTX 5090,Extra edit on,24,5,762577,23038,76.4336,,,,
+P7,Shared,Qwen2.5-Coder-7B-Instruct,RTX 5090,Direct lookup,24,6,68227,0,,,,,
+P7,Shared,Qwen2.5-Coder-7B-Instruct,RTX 5090,Call and choices,24,5,3224,0,,,,,
+P10-G,Forward,Qwen2.5-Coder-7B-Instruct,RTX 4090,Admission and trimming,32,22,1064868,0,128.752,162.2966,26,,
+P10-G,Forward,Qwen2.5-Coder-7B-Instruct,RTX 4090,Trimming only,32,16,1152163,0,155.0688,200.0084,9,,
+P10-G,Forward,Qwen2.5-Coder-7B-Instruct,RTX 4090,Online BM25,32,18,2416453,1127329,381.6474,450.8754,32,,
+P10-G,Reverse,Qwen2.5-Coder-7B-Instruct,RTX 4090,Admission and trimming,32,20,1040659,0,127.6066,158.7491,23,,
+P10-G,Reverse,Qwen2.5-Coder-7B-Instruct,RTX 4090,Trimming only,32,17,1154605,0,154.8768,198.7164,12,,
+P10-G,Reverse,Qwen2.5-Coder-7B-Instruct,RTX 4090,Online BM25,32,12,2387478,1098496,372.7324,438.5581,29,,
+P10-G,Shared,Qwen2.5-Coder-7B-Instruct,RTX 4090,Description and names,32,26,3284,0,,2.4839,,,
