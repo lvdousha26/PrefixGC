@@ -1,0 +1,7 @@
+study,model,issues,reference,prefixgc_total_tokens,prefixgc_intact_old_lines,comparison,high_encoded_tokens,low_encoded_tokens,trim_total_tokens_upper_bound,trim_intact_old_lines,reachable_old_lines
+P6,Qwen2.5-Coder-7B-Instruct,72,PrefixGC measured,2468156,45,whole-page tail deletion offline bound,14000,12000,2402513,42,71
+P6,Qwen2.5-Coder-7B-Instruct,72,PrefixGC measured,2468156,45,whole-page tail deletion offline bound,16128,16128,2588375,57,71
+P8,Qwen2.5-Coder-7B-Instruct,40,PrefixGC measured,1371984,45,whole-page tail deletion offline bound,14000,12000,1338992,41,112
+P8,Qwen2.5-Coder-7B-Instruct,40,PrefixGC measured,1371984,45,whole-page tail deletion offline bound,16128,16128,1444528,85,112
+P8,Granite 3.3 2B Instruct,40,PrefixGC measured,1469334,37,whole-page tail deletion offline bound,14000,12000,1418993,36,112
+P8,Granite 3.3 2B Instruct,40,PrefixGC measured,1469334,37,whole-page tail deletion offline bound,16128,16128,1540509,78,112

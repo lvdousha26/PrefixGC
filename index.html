@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PrefixGC: Where to Reclaim Context in Streaming Code Readers</title>
-  <meta name="description" content="On 72 SWE-bench Lite issues, PrefixGC rebuilt 93.04% fewer old tokens than online BM25. Explore the edit boundary, three overlapping samples and two models.">
+  <meta name="description" content="PrefixGC reduced total tokens by 32.99% versus online BM25 on 72 SWE-bench Lite issues. Explore first edits, file choices and the cost of keeping records.">
   <meta property="og:title" content="PrefixGC: Where to Reclaim Context in Streaming Code Readers">
-  <meta property="og:description" content="On 72 SWE-bench Lite issues, PrefixGC rebuilt 93.04% fewer old tokens than online BM25. Explore the edit boundary, three overlapping samples and two models.">
+  <meta property="og:description" content="PrefixGC reduced total tokens by 32.99% versus online BM25 on 72 SWE-bench Lite issues. Explore first edits, file choices and the cost of keeping records.">
   <link rel="canonical" href="https://lvdousha26.github.io/PrefixGC/">
   <meta property="og:url" content="https://lvdousha26.github.io/PrefixGC/">
   <meta property="og:type" content="website">
@@ -79,9 +79,10 @@
 
   <section id="method" class="section prose">
     <h2 class="title">Abstract</h2>
-    <p>A code assistant can retain a file in its prompt and still have to process it again. Under exact prefix caching, a single earlier change invalidates all later states. On 72 SWE-bench Lite issues, 95.20% of the old tokens that online BM25 rebuilt belonged to pages also present in the preceding prompt.</p>
-    <p>We ask where a reader that must process every arrival should edit to free a given amount of space. PrefixGC finds the latest feasible first edit. For fixed replacements, we establish when every optimal batch without redundant edits starts there. A scan tests whether the suffix starting there contains only one irreducible batch.</p>
-    <p>Across three overlapping 40-issue samples covering those 72 issues, PrefixGC reduced recomputation by 92.06%, 93.12% and 92.06% relative to online BM25. Total work fell by 30.43–33.60%. On 40 further issues with reachable targets, Qwen 7B and Granite 2B processed 33.71% and 35.92% fewer tokens. Two simple scans matched all 94 Qwen selections. Granite identified the correct file on 20 issues versus 25 for BM25 and 33 given only issues and filenames. Prefix preservation saved work on mandatory reads without establishing better localization. Core code is available at <a href="https://github.com/lvdousha26/PrefixGC">lvdousha26/PrefixGC</a>.</p>
+    <p>A code assistant can keep a file in its prompt and still process it twice. With exact prefix caching, one earlier edit invalidates all later states. On 72 SWE-bench Lite issues, 95.20% of the tokens rebuilt by online BM25 came from pages shared by consecutive prompts.</p>
+    <p>If every new page must be read, where should the reader edit to free space? PrefixGC replaces pages with short records. We prove when every optimal batch without redundant replacements starts at the latest feasible page. A linear scan tests whether that start forces a unique batch.</p>
+    <p>Across three overlapping 40-issue samples, PrefixGC reduced recomputation by 92.06%, 93.12% and 92.06% versus online BM25. Total token processing fell by 30.43–33.60%. On 40 further issues with reachable targets, Qwen 7B and Granite 2B processed 33.71% and 35.92% fewer tokens. Two scans matched all 94 Qwen selections.</p>
+    <p>In offline replay at 14,000/12,000 encoded tokens, deleting trailing pages without records gave an upper bound below PrefixGC's measured cost but preserved fewer patch lines on intact pages. Lower cost did not establish better localization. Granite identified 20 files correctly versus 25 for BM25 and 33 given only issues and filenames. Core code is available at <a href="https://github.com/lvdousha26/PrefixGC">lvdousha26/PrefixGC</a>.</p>
   </section>
 
   <section id="results" class="section results">
@@ -115,10 +116,26 @@
       </div>
       <div class="notes">
         <p>On the 72 distinct issues, both policies chose the correct file 27 times. Across 676 reads, PrefixGC saved 132.19 seconds of reading time. On seed 1 it answered one fewer issue correctly than BM25, missing the accuracy requirement.</p>
-        <p>We ran Qwen2.5-Coder-7B-Instruct in FP16 on one RTX 5090. Seeds change the issues sampled within ten repositories. Decoding stays greedy. The pooled analysis is exploratory. PrefixGC targets 12,000 logical tokens after crossing 14,000. Online BM25 can reload pages and fill the 16,128-token read budget. Total work counts uncached input and generated tokens, including the final call. Read time excludes that call. TTFT measures time to the first token. Line counts cover reachable changed lines on intact old pages, excluding excerpts.</p>
+        <p>We ran Qwen2.5-Coder-7B-Instruct in FP16 on one RTX 5090. Seeds change the issues sampled within ten repositories. Decoding stays greedy. The pooled analysis is exploratory. Across the 72 issues, paired resampling of ten repositories gave a 95% interval of 28.47–36.15% for the reduction in total tokens. PrefixGC targets 12,000 logical tokens after crossing 14,000. Online BM25 can reload pages and fill the 16,128-token read budget. Total work counts uncached input and generated tokens, including the final call. Read time excludes that call. TTFT measures time to the first token. Line counts cover reachable changed lines on intact old pages, excluding excerpts.</p>
         <a href="results.csv" download>Download results for five streaming policies (CSV)</a>
       </div>
     </div>
+  </section>
+
+  <section id="first-edit" class="section prose studies">
+    <h2 class="title">What changes at the first edit?</h2>
+    <p>We compared PrefixGC with our GreedyDual-Size-Frequency (GDSF) variant at the first reclamation on each of the 72 distinct issues. Both policies used 14,000/12,000 logical thresholds, captured attention and shortened the same number of pages at the same read. The table counts old tokens rebuilt at that read only.</p>
+    <table id="first-counts">
+      <caption>Measured old tokens rebuilt at first reclamation, grouped by the first edited page relative to GDSF.</caption>
+      <thead><tr><th scope="col">First edit</th><th scope="col">GDSF</th><th scope="col">PrefixGC</th><th scope="col">Saved</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Later (56)</th><td>294,925</td><td>21,670</td><td>273,255</td></tr>
+        <tr><th scope="row">Same (16)</th><td>820</td><td>4,412</td><td>−3,592</td></tr>
+        <tr><th scope="row">All (72)</th><td>295,745</td><td>26,082</td><td>269,663</td></tr>
+      </tbody>
+    </table>
+    <p>PrefixGC made its first edit farther into the prompt on 56 issues. In these pairs, 291,284 extra cache hits outweighed 18,029 additional prompt tokens. When both policies started at the same page, PrefixGC spent 3,592 more tokens in total. This post hoc comparison uses measured calls. The policies also differ in which pages they can edit and how they retain excerpts.</p>
+    <p><a href="first-edit.csv" download>Download first-edit pairs by group (CSV)</a></p>
   </section>
 
   <section id="models" class="section prose studies">
@@ -132,10 +149,25 @@
         <tr><th scope="row">Granite 2B</th><td>35.92%</td><td>20</td><td>25</td><td>33</td></tr>
       </tbody>
     </table>
-    <p>Granite 3.3 2B Instruct chose five fewer files correctly with PrefixGC than with BM25. On Qwen, a pruned scan and a newest-first scan each matched all 94 PrefixGC selections. The savings apply to the full policy. We could not isolate a gain from the exact solver.</p>
+    <p>Leaving out one repository at a time gave total token savings of 32.55–35.81% for Qwen and 35.06–36.54% for Granite. Two simple scans matched all 94 Qwen selections. The exact solver showed no additional benefit on those decisions. Granite chose five fewer files correctly than BM25.</p>
+
+    <h3 id="trimming">What if pages can be deleted outright?</h3>
+    <p>We replayed the recorded page lengths offline for the 72 distinct issues and the 40 new issues with reachable targets. One rule deletes whole pages from the end when an arrival would exceed 14,000 tokens, stopping once the prompt fits 12,000. The other deletes only enough to fit the 16,128-token cap. Both count separators and leave no replacement records.</p>
+    <p>Each cell shows total tokens including the final answer, then the fraction of reachable patch lines on intact pages. PrefixGC counts are measured. The ≤ values are upper bounds for deletion with exact prefix reuse.</p>
+    <table id="trim-counts">
+      <caption>Measured PrefixGC totals and offline bounds for two whole-page deletion rules, with intact lines underneath.</caption>
+      <thead><tr><th scope="col">Model · issues</th><th scope="col">PrefixGC</th><th scope="col">14k → 12k</th><th scope="col">16,128 cap</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Qwen 7B · 72</th><td>2,468,156<br>45 / 71</td><td>≤2,402,513<br>42 / 71</td><td>≤2,588,375<br>57 / 71</td></tr>
+        <tr><th scope="row">Qwen 7B · 40</th><td>1,371,984<br>45 / 112</td><td>≤1,338,992<br>41 / 112</td><td>≤1,444,528<br>85 / 112</td></tr>
+        <tr><th scope="row">Granite 2B · 40</th><td>1,469,334<br>37 / 112</td><td>≤1,418,993<br>36 / 112</td><td>≤1,540,509<br>78 / 112</td></tr>
+      </tbody>
+    </table>
+    <p>At 14,000/12,000, even the upper bounds fall below PrefixGC's measured costs. The trade-off is 3, 4 and 1 fewer intact lines, respectively. Waiting for the hard cap retains more lines. Its higher bounds alone cannot tell us which policy costs less. We did not measure accuracy or latency for these layouts.</p>
+    <p><a href="trimming-bounds.csv" download>Download the trimming bounds (CSV)</a></p>
 
     <h3>When one extra edit helps</h3>
-    <p>On 24 controlled questions, a tail edit at the sixth read reduced old tokens rebuilt from 82,885 to 16,448, cutting total work by 11.15%. In reverse order the edit never fired. Both variants processed 762,577 tokens. When reading was optional, direct lookup matched the pressure-order score of 6/24 while processing 68,227 tokens instead of 796,965.</p>
+    <p>On 24 controlled questions, a tail edit at the sixth read reduced old tokens rebuilt from 82,885 to 16,448, a reduction of 80.16%. Total work fell by 11.15%. On the four packages absent from development, correct answers fell from 5/16 to 4/16. In reverse order the edit never fired. Both variants processed 762,577 tokens. When reading was optional, direct lookup matched the pressure-order score of 6/24 while processing 68,227 tokens instead of 796,965.</p>
 
     <h3>A separate test of trimming on an RTX 4090</h3>
     <p>Qwen 7B chose a function name from four options for 32 questions across 16 Python projects. We replayed the same questions in both orders. Here the reader trims the tail without batch selection. Both trimming variants rebuilt zero old tokens during reading.</p>
@@ -147,7 +179,7 @@
         <tr><th scope="row">Reverse</th><td>56.41%</td><td>63.80%</td><td>20</td></tr>
       </tbody>
     </table>
-    <p>Reductions compare question-based admission plus trimming with online BM25, including the final answer. BM25 had a larger read budget and could reload pages. Trimming alone answered 16 and 17 correctly. BM25 answered 18 and 12 correctly. With admission, almost all additional token savings over trimming alone came from shorter final prompts. Descriptions and names alone yielded 26 correct answers. For reverse order, the 95% interval for the accuracy difference from trimming alone spans −3.125 to +21.875 percentage points.</p>
+    <p>Reductions compare question-based admission plus trimming with online BM25, including the final answer. BM25 had a larger read budget and could reload pages. Trimming alone answered 16 and 17 correctly. BM25 answered 18 and 12 correctly. Compared with trimming alone, admission saved 7.58% of total tokens in forward order and 9.87% in reverse. Shorter final prompts accounted for over 99% of both savings. Descriptions and names alone yielded 26 correct answers. For reverse order, the 95% interval for the accuracy difference from trimming alone spans −3.125 to +21.875 percentage points.</p>
     <p><a href="studies.csv" download>Download controls, model comparisons, tail edits and trimming results (CSV)</a></p>
   </section>
 

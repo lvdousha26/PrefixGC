@@ -1,0 +1,4 @@
+source,sample,scope,model,device,start_vs_gdsf,issues,gdsf_rebuilt_tokens,prefixgc_rebuilt_tokens,extra_cache_hits,extra_prompt_tokens,net_rebuilt_tokens_saved
+measured_post_hoc,P6 distinct issues,first collection,Qwen2.5-Coder-7B-Instruct,RTX 5090,later,56,294925,21670,291284,18029,273255
+measured_post_hoc,P6 distinct issues,first collection,Qwen2.5-Coder-7B-Instruct,RTX 5090,same,16,820,4412,0,3592,-3592
+measured_post_hoc,P6 distinct issues,first collection,Qwen2.5-Coder-7B-Instruct,RTX 5090,all,72,295745,26082,291284,21621,269663
