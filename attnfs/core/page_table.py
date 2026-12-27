@@ -1,7 +1,7 @@
 """SemanticPageTable: token-span bookkeeping for O(N) attention reduction.
 
 The table maps exact token indices in the *current prompt sequence* to page ids.
-Because AttnFS renders the prompt itself (Old Gen then Eden, both append-only),
+Because PrefixGC renders the prompt itself (Old Gen then Eden, both append-only),
 spans are known at render time -- no tokenizer alignment guessing, no re-tokenize
 offsets to fix up.
 

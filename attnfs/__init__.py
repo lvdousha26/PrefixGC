@@ -1,7 +1,4 @@
-"""AttnFS - attention-driven virtual memory kernel for long-horizon agents.
-
-Training-free. Zero external vector index. Local files stay the single source of truth.
-"""
+"""PrefixGC manages the reusable prefix of a streaming code reader."""
 
 from .core.page import ResolutionEnum, SemanticPage, PageURI, TombstoneStub
 from .core.page_table import SemanticPageTable

@@ -1,1 +1,1 @@
-"""AttnFS core package."""
+"""PrefixGC core package."""

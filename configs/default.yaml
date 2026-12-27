@@ -1,4 +1,4 @@
-# AttnFS default configuration.
+# PrefixGC default configuration.
 # Every value here is hot-swappable from the CLI (see attnfs/utils/config.py).
 
 runtime:

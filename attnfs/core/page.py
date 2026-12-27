@@ -1,4 +1,4 @@
-"""SemanticPage: the unit of virtual memory in AttnFS.
+"""SemanticPage: the unit of virtual memory in PrefixGC.
 
 A page is a discrete context block -- a ripgrep match aligned to AST/Markdown
 boundaries, a tool-call observation, or a ``.md`` section -- with three

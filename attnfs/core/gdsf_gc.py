@@ -9,10 +9,8 @@ Two generations, mirroring a generational GC / OS page cache:
             prefetched pointer pages). New material is strictly appended to the
             tail, which is what keeps the prefix KV cache alive across turns.
 
-Only when Eden pushes the active prompt above ``b_high`` does GDSF fire. Instead
-of a destructive global /compact (which rewrites the whole sequence and throws
-away every cached KV block plus every fine-grained detail), AttnFS evaporates
-individual low-utility pages and leaves a 12-token restorable stub in place.
+The optional GDSF policy replaces selected low-utility pages with stubs.
+The paper example uses the batch selector in attnfs.stream.
 """
 
 from __future__ import annotations

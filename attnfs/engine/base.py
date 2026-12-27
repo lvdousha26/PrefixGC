@@ -1,6 +1,6 @@
 """Backend abstraction.
 
-Every engine only has to answer one question: *given the prompt AttnFS laid out,
+Every engine only has to answer one question: *given the prompt PrefixGC laid out,
 how much attention did each key position get?* Everything above this line
 (probe, GC, prefetch, ranking) is engine agnostic.
 
